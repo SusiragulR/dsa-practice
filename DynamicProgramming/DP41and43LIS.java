@@ -1,8 +1,8 @@
 package DynamicProgramming;
 
-import java.util.Arrays;
+import java.util.ArrayList;
 
-public class DP41LIS {
+public class DP41and43LIS {
     //Recursion
     // public int lengthOfLIS(int[] nums) {
     //     return recursiveUtil( 0, -1, nums );
@@ -87,21 +87,54 @@ public class DP41LIS {
     // }
 
     //Tabulation (just by thought not derived from recursion)
+//    public int lengthOfLIS(int[] nums) {
+//        int[] dp = new int[nums.length];
+//        int max = 1;
+//
+//        Arrays.fill(dp, 1);
+//
+//        for(int i=0; i<nums.length; i++) {
+//            for(int prevIndex=i-1; prevIndex>=0; prevIndex--) {
+//                if(nums[prevIndex] < nums[i]) {
+//                    dp[i] = Math.max( dp[prevIndex]+1, dp[i] );
+//                    max = Math.max( dp[i], max );
+//                }
+//            }
+//        }
+//
+//        return max;
+//    }
+
+    //Binary search (only length can be found, the LIS can't be obtained from it) Intuition: Lec43 DP Series
     public int lengthOfLIS(int[] nums) {
-        int[] dp = new int[nums.length];
-        int max = 1;
+        ArrayList<Integer> list = new ArrayList<>();
 
-        Arrays.fill(dp, 1);
+        list.add(nums[0]);
 
-        for(int i=0; i<nums.length; i++) {
-            for(int prevIndex=i-1; prevIndex>=0; prevIndex--) {
-                if(nums[prevIndex] < nums[i]) {
-                    dp[i] = Math.max( dp[prevIndex]+1, dp[i] );
-                    max = Math.max( dp[i], max );
-                }
-            }
+        for(int i=1; i<nums.length; i++) {
+            if( list.getLast() < nums[i] ) list.add(nums[i]);
+            else findValidPositionAndInsertUsingBSearch( list, nums[i] );
+
+            //System.out.println( list.toString() );
         }
 
-        return max;
+        return list.size();
+    }
+
+    public void findValidPositionAndInsertUsingBSearch (ArrayList<Integer> list, int num) {
+        int low=0, high=list.size()-1;
+
+        int mid;
+
+        while(low <= high) {
+            mid = low + (high - low)/2;
+
+            if( list.get(mid) < num ) low=mid+1;
+            else high=mid-1;
+        }
+
+        if(low < 0) list.set(0, num);
+        else if(low >= list.size()) list.add(num);
+        else list.set( low, num );
     }
 }
